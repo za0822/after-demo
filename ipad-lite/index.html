@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10151D">
+<title>AFTER 轻体验</title>
+
+<style>
+/* 深墨蓝底、暖白文字与雾蓝交互色；沿用 AFTER 轨道母题与系统字体。 */
+:root{
+  color-scheme: dark;
+
+  --bg-deep:      #10151D;
+  --bg-canvas-1:  #151D28;
+  --bg-raised:    #1B2634;
+
+  --ink-1:    #DDE2E9;
+  --ink-2:    #A5AFBD;
+  --ink-muted:#8794A6;
+  --line:     rgba(166,186,211,.20);
+  --warm-100: #ECE9E2;
+
+  --accent: #A5BEDD;
+  --blue:   #A5BEDD;
+
+  --orbit:      rgba(143,174,210,.18);
+  --orbit-pass: rgba(165,190,221,.42);
+  --star-core:  #A5BEDD;
+  --star-glow:  rgba(111,150,200,.18);
+  --dust:       rgba(175,196,222,.44);
+
+  --i-keep:   #A5BEDD;
+  --i-defer:  #B0B8C4;
+  --i-delete: #929CA9;
+
+  --ok:    #7FB996;
+  --warn:  #D99F6C;
+  --error: #C86D6D;
+
+  /* 三种语言各有合适的字体栈。全部是系统字体，不走网络。 */
+  --font-ko:       "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Nanum Gothic", sans-serif;
+  --font-ko-serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif;
+  --font-zh:       "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-zh-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-en:       Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-en-serif: "Iowan Old Style", Palatino, Georgia, serif;
+
+  --font-body:  var(--font-ko);
+  --font-serif: var(--font-ko-serif);
+
+  --r-md: 12px; --r-lg: 18px; --r-pill: 999px;
+  --hit: 44px;
+  --ease: cubic-bezier(.22,.68,.16,1);
+
+  --gutter-l: max(22px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(22px, env(safe-area-inset-right, 0px));
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+html[lang="ko"]{ --font-body: var(--font-ko); --font-serif: var(--font-ko-serif); }
+html[lang="zh"]{ --font-body: var(--font-zh); --font-serif: var(--font-zh-serif); }
+html[lang="en"]{ --font-body: var(--font-en); --font-serif: var(--font-en-serif); }
+
+*, *::before, *::after{ box-sizing: border-box; }
+html, body{ height: 100%; }
+body{
+  margin: 0;
+  background: var(--bg-deep);
+  color: var(--ink-1);
+  font-family: var(--font-body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  overscroll-behavior: none;
+}
+img{ max-width: 100%; }
+[hidden]{ display: none !important; }
+
+#app{ position: relative; height: 100%; overflow: hidden; }
+#app::before{
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(64% 62% at 22% 38%, rgba(92,126,171,.065), transparent 74%);
+  animation: atmosphere 22s ease-in-out infinite alternate;
+}
+@keyframes atmosphere{ from{ opacity:.65; transform:translate(-6px,-4px) } to{ opacity:1; transform:translate(6px,4px) } }
+
+.shell{
+  position: relative; height: 100%;
+  display: grid; grid-template-rows: auto minmax(0,1fr) auto;
+  padding-left: var(--gutter-l); padding-right: var(--gutter-r);
+  padding-top: calc(var(--safe-t) + clamp(12px, 2vh, 24px));
+  padding-bottom: calc(var(--safe-b) + clamp(14px, 2.4vh, 28px));
+  gap: clamp(10px, 1.8vh, 22px);
+}
+
+/* ── 顶栏：品牌 ｜ 步骤 ｜ 语言 ─────────────────────── */
+.top{
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 26px);
+}
+.brand{ font-size: clamp(14px, 1.7vw, 19px); font-weight: 500; letter-spacing: .34em; white-space: nowrap; color: var(--warm-100); }
+.brand small{
+  display: block; margin-top: .6em;
+  font-size: clamp(9px, .95vw, 11px); font-weight: 500; letter-spacing: .18em; color: var(--ink-2);
+}
+
+.crumb{ display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1vw, 14px); flex-wrap: wrap; min-width: 0; }
+.crumb span{
+  display: inline-flex; align-items: baseline; gap: .55em;
+  font-size: clamp(10px, 1.05vw, 13px); letter-spacing: .12em; color: var(--ink-2);
+  white-space: nowrap; transition: color .3s var(--ease);
+}
+.crumb span b{ font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-muted); transition: color .3s var(--ease); }
+.crumb span.done b{ color: var(--ink-2); }
+.crumb span.now{ color: var(--warm-100); } .crumb span.now b{ color: var(--accent); }
+.crumb i{ width: 5px; height: 5px; border-right: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); flex-shrink: 0; }
+
+/* 语言切换：三个常驻按钮，细竖线分隔，选中靠亮度而不是色块 */
+.langs{ display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+.lang{
+  -webkit-appearance: none; appearance: none;
+  min-height: var(--hit); min-width: var(--hit);
+  padding: 0 clamp(9px, 1vw, 15px);
+  background: none; border: none; color: var(--ink-2);
+  font: inherit; font-size: clamp(11px, 1.1vw, 14px); font-weight: 500; letter-spacing: .06em;
+  cursor: pointer; white-space: nowrap;
+  transition: color .22s var(--ease);
+}
+.lang + .lang{ border-left: 1px solid var(--line); }
+.lang:hover{ color: var(--ink-1); }
+.lang:focus-visible{ outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 6px; }
+.lang[aria-pressed="true"]{ color: var(--warm-100); }
+/* 选中态：底部一道短线，比色块克制 */
+.lang[aria-pressed="true"]::after{
+  content: ""; display: block; height: 1px; margin: 5px auto 0; width: 1.5em;
+  background: var(--warm-100);
+}
+.lang::after{ content: ""; display: block; height: 1px; margin: 5px auto 0; width: 1.5em; background: transparent; }
+.lang[lang="ko"]{ font-family: var(--font-ko); }
+.lang[lang="zh"]{ font-family: var(--font-zh); }
+.lang[lang="en"]{ font-family: var(--font-en); }
+
+/* ── 主区 ───────────────────────────────────────────── */
+.main{
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(14px, 2.4vw, 50px);
+  /* .step 绝对定位不撑高度，必须 stretch，否则面板塌成 0 高按钮点不到 */
+  align-items: stretch; min-height: 0;
+}
+
+.scene{ position: relative; min-width: 0; min-height: 0; height: 100%; display: grid; place-items: center; }
+/* Explicit bounds prevent SVG intrinsic sizing from overflowing its portrait grid row. */
+#orbit{ position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+
+.orbit-line{ fill: none; stroke: var(--orbit); stroke-width: 1; transition: stroke .8s var(--ease); }
+.orbit-line.pass{ stroke: var(--orbit-pass); }
+.orbit-line.active{ stroke: rgba(165,190,221,.46); }
+.dust{ fill: var(--dust); }
+.field-star{ fill: #B8CCE5; pointer-events: none; }
+.orbit-trail{ fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.orbit-head{ fill: #D5E2F1; pointer-events: none; }
+.orbit-head-glow{ fill: var(--accent); pointer-events: none; }
+.focus-path{ fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 7; opacity: 0; pointer-events: none; transition: opacity .22s var(--ease); }
+.focus-path.on{ opacity: .5; animation: flow 6s linear infinite; }
+.choice-ring{ fill: none; stroke: var(--accent); stroke-width: 1.4; pointer-events: none; }
+
+.node{ cursor: pointer; outline: none; transition: transform .72s cubic-bezier(.4,0,.15,1), opacity .4s var(--ease); }
+.node.gone{ opacity: 0; pointer-events: none; }
+.node-hit{ fill: transparent; pointer-events: all; }
+.node-body{ animation: node-drift var(--drift-time,7s) ease-in-out var(--drift-delay,0s) infinite; pointer-events: none; }
+.node-halo{ fill: none; stroke: var(--accent); stroke-width: 1; opacity: .12; animation: node-halo var(--drift-time,7s) ease-in-out var(--drift-delay,0s) infinite; }
+@keyframes node-drift{ 0%,100%{ transform:translateY(-2px) } 50%{ transform:translateY(2px) } }
+@keyframes node-halo{ 0%,100%{ opacity:.1 } 50%{ opacity:.3 } }
+.node-disc{ fill: var(--bg-canvas-1); stroke: var(--orbit); stroke-width: 1; transition: stroke .22s var(--ease), fill .22s var(--ease); }
+.node.is-hover .node-disc, .node:focus-visible .node-disc{ fill:#25374C; stroke:var(--accent); stroke-width:1.5; }
+.node.is-hover .node-ico, .node.is-hover .node-label{ stroke:var(--warm-100); }
+.node.is-hover .node-label{ stroke:none; fill:var(--warm-100); }
+.node.is-hover .node-halo{ opacity:.65; animation:none; }
+.node:active .node-disc{ fill:#314963; }
+.scene:not([data-stage="memory"]) .node{ cursor:default; }
+.node.converging{ pointer-events:none; }
+.node.converging .node-body{ animation:none; }
+.node.converging .node-disc{ fill:#30465F; stroke:var(--accent); }
+.node.converging .node-label{ opacity:0; }
+.node.sel .node-disc{ stroke: var(--accent); }
+.node-ico{ fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s var(--ease); }
+.node.sel .node-ico{ stroke: var(--warm-100); }
+.node-label{
+  fill: var(--ink-2); font-size: 13px; letter-spacing: .08em;
+  font-family: var(--font-body); text-anchor: middle; transition: fill .3s var(--ease), opacity .25s var(--ease);
+}
+.node.sel .node-label{ fill: var(--warm-100); }
+.node:focus-visible .node-disc{ stroke: var(--accent); stroke-width: 2; }
+
+.link{ stroke: var(--orbit-pass); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0; transition: opacity .6s var(--ease); }
+.link.on{ opacity: 1; animation: flow 9s linear infinite; }
+@keyframes flow{ to{ stroke-dashoffset: -64 } }
+
+.core-ring{ fill: none; stroke: rgba(165,190,221,.4); stroke-width: 1; animation: core-ring 6s ease-in-out infinite; }
+@keyframes core-ring{ 0%,100%{ stroke-opacity:.4 } 50%{ stroke-opacity:1 } }
+.core-ico{ stroke: var(--warm-100); stroke-width: 1.5; }
+.breathe{ animation: breathe 7s ease-in-out infinite; transform-origin: 350px 280px; }
+@keyframes breathe{ 0%,100%{ opacity:.55; transform:scale(.96) } 50%{ opacity:1; transform:scale(1.06) } }
+#core{ transition: transform .9s var(--ease), opacity .9s var(--ease); }
+
+/* ── 面板 ───────────────────────────────────────────── */
+.panel{ position: relative; min-width: 0; min-height: 0; height: 100%; }
+.step{
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(11px, 1.9vh, 22px);
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .4s var(--ease), transform .4s var(--ease);
+  pointer-events: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.step.on{ opacity: 1; transform: none; pointer-events: auto; }
+/* 只换语言时不要重放入场动画，否则像重新开始了一次 */
+.step.instant{ transition: none; }
+
+.eyebrow{ font-size: clamp(9px, 1vw, 12px); font-weight: 500; letter-spacing: .22em; color: var(--ink-2); }
+.ask{
+  margin: 0; font-family: var(--font-serif);
+  font-size: clamp(22px, 2.9vw, 42px); font-weight: 500; line-height: 1.36;
+  color: var(--warm-100); text-wrap: balance; overflow-wrap: break-word;
+}
+html[lang="en"] .ask{ font-size: clamp(21px, 2.7vw, 38px); line-height: 1.26; }
+html[lang="ko"] .ask{ line-height: 1.42; word-break: keep-all; }
+
+.note{ margin: 0; font-size: clamp(11px, 1.2vw, 15px); line-height: 1.8; color: var(--ink-2); max-width: 46ch; overflow-wrap: break-word; }
+html[lang="ko"] .note{ word-break: keep-all; }
+.note b{ color: var(--ink-1); font-weight: 500; }
+
+/* 首页三行：哪些是示例、哪些是真的、能带走什么 */
+.intro-facts{
+  list-style: none; margin: 0; padding: clamp(9px, 1.4vh, 15px) 0 0;
+  border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: auto 1fr;
+  column-gap: clamp(12px, 2vw, 26px); row-gap: clamp(4px, .8vh, 9px);
+  align-items: baseline;
+  font-size: clamp(11px, 1.2vw, 15px); line-height: 1.6; color: var(--ink-2);
+}
+.intro-facts li{ display: contents; }
+.intro-facts b{ color: var(--ink-1); font-weight: 500; white-space: nowrap; }
+html[lang="ko"] .intro-facts{ word-break: keep-all; }
+
+.opts{ display: grid; gap: clamp(7px, 1.2vh, 13px); }
+.opts.two{ grid-template-columns: repeat(2, 1fr); }
+.opt{
+  -webkit-appearance: none; appearance: none;
+  display: flex; align-items: center; gap: 14px;
+  min-height: var(--hit);
+  padding: clamp(10px, 1.45vh, 17px) clamp(14px, 1.6vw, 22px);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: rgba(24,34,48,.72);
+  color: var(--ink-1); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .2s var(--ease), background .2s var(--ease), transform .12s var(--ease);
+}
+.opt:active{ transform: scale(.985); }
+.opt:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt[aria-pressed="true"]{ border-color: var(--accent); background: rgba(143,174,210,.11); }
+.opt[aria-pressed="true"] .opt-name{ color:var(--warm-100); }
+.opt-mark{ width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: #657489; transition: background .2s var(--ease), box-shadow .3s var(--ease); }
+.opt[aria-pressed="true"] .opt-mark{ box-shadow: 0 0 0 4px rgba(165,190,221,.12); }
+@media (hover: hover){
+  .opt:hover{ border-color: rgba(165,190,221,.45); background: rgba(143,174,210,.08); }
+  .node:hover .node-disc{ stroke: var(--accent); }
+}
+.opt-text{ flex: 1 1 auto; min-width: 0; }
+/* 「还要 3 步 / 这就结束」—— 站着的人最先想知道的是还要多久 */
+.opt-tag{
+  flex: 0 0 auto; align-self: flex-start;
+  font-size: clamp(9px, .95vw, 12px); letter-spacing: .1em;
+  color: var(--ink-2); white-space: nowrap;
+  padding: 3px 9px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  transition: color .2s var(--ease), border-color .2s var(--ease);
+}
+.opt[aria-pressed="true"] .opt-tag{ color: var(--ink-1); border-color: rgba(165,190,221,.45); }
+.opt-name{
+  display: block; font-size: clamp(14px, 1.5vw, 20px); font-weight: 500; letter-spacing: .03em; color: var(--ink-1);
+  overflow-wrap: break-word;    /* 英文词长时不撑破按钮 */
+}
+html[lang="ko"] .opt-name{ word-break: keep-all; }
+.opt-desc{ display: block; margin-top: .4em; font-size: clamp(10px, 1.02vw, 14px); line-height: 1.6; color: var(--ink-2); overflow-wrap: break-word; }
+html[lang="ko"] .opt-desc{ word-break: keep-all; }
+
+#msg{
+  width: 100%; min-height: clamp(80px, 13vh, 140px);
+  padding: clamp(12px, 1.8vh, 20px);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: rgba(24,34,48,.72); color: var(--warm-100);
+  font-family: var(--font-serif); font-size: clamp(16px, 1.7vw, 24px); line-height: 1.7;
+  resize: none; outline: none; -webkit-user-select: text; user-select: text;
+}
+#msg:focus{ border-color: var(--accent); }
+#msg::placeholder{ color: var(--ink-muted); opacity: 1; font-family: var(--font-body); font-size: .78em; }
+.count{ font-size: clamp(9px, .95vw, 12px); letter-spacing: .1em; color: var(--ink-2); text-align: right; margin-top: 8px; }
+
+.letter{
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: linear-gradient(180deg, rgba(143,174,210,.08), rgba(24,34,48,.72));
+  padding: clamp(16px, 2.6vh, 32px) clamp(15px, 2vw, 32px);
+  display: grid; gap: clamp(10px, 1.6vh, 18px);
+}
+.letter-to{ font-size: clamp(9px, 1vw, 12px); letter-spacing: .22em; color: var(--ink-2); }
+.letter-body{
+  margin: 0; font-family: var(--font-serif);
+  font-size: clamp(17px, 2vw, 28px); line-height: 1.75; color: var(--warm-100);
+  overflow-wrap: break-word; white-space: pre-wrap;
+}
+.letter-meta{
+  display: flex; flex-wrap: wrap; gap: .5em 1.4em;
+  padding-top: clamp(8px, 1.4vh, 15px); border-top: 1px solid var(--line);
+  font-size: clamp(10px, 1.02vw, 14px); color: var(--ink-2);
+}
+.letter-meta b{ color: var(--ink-1); font-weight: 500; margin-left: .45em; }
+
+/* 完成前的小票预览。纸是真的按打印尺寸画的，这里只是缩着看个形状。 */
+.rcp-wrap{ flex: 0 0 auto; display: flex; align-items: center; gap: clamp(11px, 1.6vw, 20px); }
+.rcp-paper{
+  flex: 0 0 auto;
+  width: clamp(74px, 8vh, 100px);
+  max-height: clamp(80px, 10.2vh, 134px);
+  overflow: hidden;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.42);
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+}
+.rcp-canvas{ display: block; width: 100%; height: auto; }
+.rcp-note{ max-width: 34ch; }
+.badge{
+  display: inline-flex; align-items: center; gap: .55em;
+  padding: .45em .95em; border-radius: var(--r-pill); border: 1px solid var(--line);
+  font-size: clamp(9px, 1vw, 12px); letter-spacing: .1em; color: var(--ink-2);
+  width: max-content; max-width: 100%;
+}
+.badge i{ width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.badge.ok{ border-color: rgba(127,185,150,.4); color: #A9CDB6; }
+.badge.bad{ border-color: rgba(200,109,109,.45); color: #DE9A9A; }
+
+.done{ display: grid; gap: clamp(10px, 1.8vh, 22px); }
+.serial{
+  font-family: var(--font-en);
+  font-size: clamp(50px, 7.5vw, 112px); font-weight: 200;
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: .04em; line-height: 1;
+  color: var(--warm-100);
+}
+.serial.pending{ color: var(--ink-2); }
+.spinner{ width: 30px; height: 30px; border: 1px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin{ to{ transform: rotate(360deg) } }
+.inline-actions{ display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ── 底栏 ───────────────────────────────────────────── */
+.bottom{ display: flex; align-items: center; gap: clamp(10px, 1.6vw, 24px); flex-wrap: wrap; min-height: var(--hit); }
+.facts{ display: flex; align-items: center; gap: clamp(8px, 1.3vw, 20px); flex-wrap: wrap; font-size: clamp(9px, .95vw, 12px); letter-spacing: .1em; color: var(--ink-2); }
+.facts b{ color: var(--ink-1); font-weight: 500; font-variant-numeric: tabular-nums; }
+.facts em{ font-style: normal; color: var(--line); }
+
+.btn{
+  -webkit-appearance: none; appearance: none; min-height: var(--hit);
+  padding: 0 clamp(20px, 2.6vw, 40px); border-radius: var(--r-pill); border: 1px solid transparent;
+  font: inherit; font-size: clamp(12px, 1.3vw, 17px); font-weight: 500; letter-spacing: .08em; cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .2s var(--ease), transform .12s var(--ease);
+}
+.btn:active{ transform: scale(.98); }
+.btn:focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn-go{ background: var(--accent); color: var(--bg-deep); }
+.btn-go:disabled{ opacity: .45; cursor: default; transform: none; }
+.btn-ghost{ background: transparent; border-color: var(--line); color: var(--ink-1); }
+.btn-text{ background: none; border: none; color: var(--ink-2); padding: 0 6px; min-height: var(--hit); font: inherit; font-size: clamp(10px, 1.1vw, 14px); letter-spacing: .08em; cursor: pointer; white-space: nowrap; }
+
+.conn{ display: flex; align-items: center; gap: .55em; font-size: clamp(9px, .9vw, 11px); letter-spacing: .1em; color: var(--ink-2); white-space: nowrap; }
+.conn i{ width: 5px; height: 5px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
+.conn i.live{ background: var(--ok); }
+.conn i.lost{ background: var(--error); }
+.conn i.demo{ background: var(--warn); }
+
+.demo-flag{
+  position: fixed; top: calc(var(--safe-t) + 8px); left: 50%; transform: translateX(-50%);
+  padding: .35em 1em; border-radius: var(--r-pill);
+  background: rgba(217,159,108,.14); border: 1px solid rgba(217,159,108,.4);
+  font-size: 11px; letter-spacing: .14em; color: var(--warn); z-index: 50; pointer-events: none;
+}
+
+/* ── 竖屏 iPad ──────────────────────────────────────── */
+@media (max-aspect-ratio: 1/1){
+  .main{ grid-template-columns: 1fr; grid-template-rows: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(10px, 2vh, 24px); }
+  /* Keep the four choices legible after fitting the orbit inside the portrait scene. */
+  #nodes .node-disc{ r: 40px; }
+  #nodes .node-halo{ r: 47px; }
+  #nodes .node-hit{ r: 49px; }
+  #nodes .node-ico{ transform: scale(1.35); }
+  .node-label{ font-size: 20px; }
+  #nodes .node-label{ transform: translateY(14px); }
+  .top{ grid-template-columns: auto auto; row-gap: 10px; }
+  .crumb{ order: 3; grid-column: 1 / -1; justify-content: flex-start; }
+  .ask{ font-size: clamp(24px, 4.2vw, 42px); }
+  .opt-name{ font-size: clamp(15px, 2.3vw, 22px); }
+  .opt-desc{ font-size: clamp(11px, 1.6vw, 15px); }
+  .note{ font-size: clamp(12px, 1.8vw, 16px); }
+}
+/* 软键盘弹出时高度骤减：藏起轨道，让按钮不被挡住 */
+@media (max-height: 560px){
+  .scene{ display: none; }
+  .main{ grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .ask{ font-size: clamp(19px, 3.2vw, 28px); }
+  .brand small{ display: none; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .step, .node, .node-disc, .node-label, .focus-path, .link, #core{ transition: none; }
+  #app::before, .breathe, .link.on, .spinner, .node-body, .node-halo, .core-ring, .focus-path.on{ animation: none; }
+}
+.motion-paused #app::before, .motion-paused .breathe, .motion-paused .node-body,
+.motion-paused .node-halo, .motion-paused .core-ring, .motion-paused .link,
+.motion-paused .focus-path{ animation-play-state:paused; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="demo-flag" id="demoFlag" hidden></div>
+
+  <div class="shell">
+    <header class="top">
+      <div class="brand">AFTER<small id="brandSub"></small></div>
+      <nav class="crumb" id="crumb"></nav>
+      <div class="langs" id="langs" role="group"></div>
+    </header>
+
+    <main class="main">
+      <div class="scene" id="scene" data-stage="intro">
+        <svg id="orbit" viewBox="0 0 720 560" fill="none" role="group">
+          <defs>
+            <radialGradient id="coreGlow">
+              <stop stop-color="var(--star-glow)"/><stop offset="1" stop-color="transparent"/>
+            </radialGradient>
+            <radialGradient id="sphUnplanned" cx="46%" cy="38%" r="72%">
+              <stop offset="0" stop-color="#35475E"/><stop offset=".55" stop-color="#26374B"/>
+              <stop offset="1" stop-color="#1A2635"/>
+            </radialGradient>
+            <radialGradient id="sphPassed" cx="46%" cy="38%" r="72%">
+              <stop offset="0" stop-color="#3B5069"/><stop offset=".55" stop-color="#2B3D53"/>
+              <stop offset="1" stop-color="#1C2C40"/>
+            </radialGradient>
+            <radialGradient id="sphReleased" cx="46%" cy="38%" r="72%">
+              <stop offset="0" stop-color="#2D3847"/><stop offset=".55" stop-color="#232E3C"/>
+              <stop offset="1" stop-color="#19222F"/>
+            </radialGradient>
+          </defs>
+
+          <g class="breathe"><circle cx="350" cy="280" r="150" fill="url(#coreGlow)"/></g>
+          <g id="fieldStars" aria-hidden="true" pointer-events="none"></g>
+
+          <ellipse cx="350" cy="280" rx="248" ry="158" transform="rotate(-24 350 280)" class="orbit-line" id="o1"/>
+          <ellipse cx="350" cy="280" rx="220" ry="195" transform="rotate(36 350 280)"  class="orbit-line" id="o2"/>
+          <ellipse cx="350" cy="280" rx="285" ry="116" transform="rotate(20 350 280)"  class="orbit-line" id="o3"/>
+
+          <g id="orbitTrails" aria-hidden="true" pointer-events="none"></g>
+          <g id="dusts" aria-hidden="true" pointer-events="none"></g>
+          <path id="focusPath" class="focus-path" aria-hidden="true"/>
+          <circle id="choicePulse" class="choice-ring" cx="350" cy="280" r="46" opacity="0" aria-hidden="true"/>
+          <line id="link" class="link" x1="350" y1="280" x2="350" y2="280"/>
+
+          <g id="core" opacity="0">
+            <circle cx="350" cy="280" r="54" id="coreSphere" fill="url(#sphUnplanned)"/>
+            <circle cx="350" cy="280" r="62" class="core-ring"/>
+            <g id="coreIco" transform="translate(350 280)"></g>
+          </g>
+
+          <g id="nodes"></g>
+          <g id="recip" opacity="0"></g>
+        </svg>
+      </div>
+
+      <div class="panel" id="panel"></div>
+    </main>
+
+    <footer class="bottom">
+      <div class="facts" id="facts"></div>
+      <span style="flex:1"></span>
+      <button class="btn-text" id="restart" hidden type="button"></button>
+      <span class="conn"><i id="connDot"></i><span id="connText"></span></span>
+      <button class="btn btn-go" id="go" hidden type="button"></button>
+    </footer>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════
+   翻译字典
+   所有用户可见的字符串都在这里。界面语言只影响显示和凭证，
+   绝不影响提交给服务器的 key。
+   ══════════════════════════════════════════════════════════ */
+
+const LANGS = [
+  { code: 'ko', label: '한국어' },
+  { code: 'zh', label: '中文' },
+  { code: 'en', label: 'EN' },
+];
+const DEFAULT_LANG = 'ko';
+
+const I18N = {
+  ko: {
+    brandSub: '디지털 유산 관리 시스템',
+    crumb: ['인생 우주', '처리 방식', '전달 계획'],
+
+    btnStart: '시작하기', btnNext: '계속', btnSkip: '건너뛰기',
+    btnFinish: '체험 완료', btnRestart: '다시 시작', btnRetry: '다시 시도',
+    btnEnd: '종료', btnReprint: '영수증 다시 출력', btnPrinting: '출력 중…',
+
+    connConnecting: '연결 중', connOnline: '연결됨', connLost: '연결 끊김', connRetry: '재연결 중',
+    demoFlag: '데모 데이터 · 정식 기록에 포함되지 않습니다',
+
+    facts: ['2008—2026 <b>18</b>년의 디지털 생활', '<b>1,284</b>개의 기록', '<b>12</b>명의 소중한 사람', '전시용 예시 자료'],
+
+    introEyebrow: '간소화 체험판 · 약 90초',
+    introTitle: '삶이 멈춘 뒤,<br>당신은 어떤 디지털 흔적을 남기게 될까요?',
+    introBody: 'AFTER는 원래 한 사람의 삶에 남은 디지털 기록 전체를 정리하는 시스템입니다. 이곳은 그 간소화 버전입니다. 기억 하나를 골라, 단 한 번의 결정을 내려 보세요.',
+    introFacts: [
+      ['기억은 예시입니다', '실제 계정에 연결하지 않습니다'],
+      ['선택은 진짜입니다', '익명으로 기록되어 대형 화면의 빛이 됩니다'],
+      ['영수증을 가져가세요', '완료하면 한 장이 출력됩니다'],
+    ],
+
+    memEyebrow: '01 / 인생 우주',
+    memTitle: '남기고 싶은 기억 하나를<br>선택해 주세요.',
+    memHint: '왼쪽 궤도 위의 기록 하나를 눌러 보세요.',
+    memPrivacy: '본인만 볼 수 있음 · 열람만으로 전달 권한이 생기지 않습니다',
+
+    intentEyebrow: '02 / 처리 방식',
+    intentTitle: (m) => `${m}.<br>어떻게 처리하시겠어요?`,
+    intentNote: '나머지 두 가지는 누구에게도 전달되지 않습니다.',
+
+    recEyebrow: '03 / 전달 계획',
+    recTitle: '이 시간을 누구에게<br>남기고 싶나요?',
+    recNote: '전시 안에서의 설정일 뿐, 실제로 전달되지는 않습니다.',
+
+    msgEyebrow: '03 / 전달 계획 · 메시지',
+    msgTitle: (a) => `${a}<br>전하고 싶은 말이 있나요?`,
+    msgLabel: '메시지 (건너뛸 수 있습니다)',
+    msgPlaceholder: '한 마디 남기거나, 그냥 건너뛰세요',
+    msgCount: '영수증에만 인쇄되며, 공용 화면에는 나타나지 않습니다',
+
+    rcvEyebrow: '03 / 전달 계획 · 받는 사람의 시선',
+    rcvTitle: '오랜 시간이 지난 뒤 ——',
+    rcvEmpty: '(메시지는 없습니다. 하지만 이 기억은 남았습니다.)',
+    rcvMemory: '기억', rcvIntent: '처리', rcvNote: '삶이 멈춘 뒤에도, 당신의 성운은 언젠가 누군가에게 닿습니다.',
+
+    outDeferTitle: '이 결정은 잠시 보류합니다.',
+    outDeferBody: '기록은 그대로 유지되며, 어떤 전달 계획도 세워지지 않았습니다. 마음이 정해지면 언제든 다시 결정할 수 있습니다.',
+    outDeleteTitle: '일상에서는 더 이상 보이지 않습니다.',
+    outDeleteBody: '원본 기록은 삭제되지 않고 아카이브에 그대로 남으며, 누구에게도 전달되지 않습니다.',
+    outRecipient: '받는 사람', outNone: '지정 안 함',
+    outNote: '디지털 유산은 ‘누구에게 남길까’만이 아니라, ‘지금은 정하지 않기’도 포함합니다.',
+
+    doneWait: '잠시만 기다려 주세요',
+    doneSubmitting: '선택을 기록하는 중…',
+    donePrinting: '영수증을 출력하는 중…',
+    doneEyebrow: '체험 완료', doneEyebrowDemo: '체험 완료 · 데모',
+    doneLead: '당신의 선택이 우주 속 작은 빛이 되었습니다.',
+    doneNth: (n) => `${n}번째로 체험을 마치셨습니다.`,
+    doneLook: '이 번호는 이미 대형 화면의 은하에서 빛나고 있습니다.',
+    donePrinted: '영수증 출력 완료 · 가져가세요',
+    doneFailed: '영수증을 출력하지 못했습니다',
+    doneReprintNote: (n) => `다시 출력해도 기록은 늘지 않으며, 번호는 그대로 ${n}번입니다.`,
+
+    errEyebrow: '완료하지 못했습니다',
+    errTitle: '이번 체험은 기록되지 않았습니다.',
+    errOffline: '전시 서버에 연결할 수 없습니다.',
+    errTimeout: '요청 시간이 초과되었습니다.',
+    errHelp: '스태프에게 네트워크 확인을 요청한 뒤 다시 시도해 주세요.',
+
+    memories: {
+      photo:  ['사진 한 장',   '오랫동안 지우지 못한 그 사진'],
+      voice:  ['음성 한 조각', '다른 걸 녹음하다 함께 담긴 목소리'],
+      sketch: ['손글씨 한 장', '나만 알아볼 수 있는 흘려 쓴 글씨'],
+      chat:   ['대화 한 토막', '마지막 메시지 뒤로 멈춰 버린 대화'],
+    },
+    intents: {
+      keep:   ['보관하기', '아카이브에 남기고, 언젠가 누구에게 전할지 정합니다'],
+      defer:  ['결정 보류', '지금은 그대로 두고, 결정은 나중의 나에게 맡깁니다'],
+      delete: ['숨기기',   '일상에서 보이지 않게 하되, 원본은 그대로 남습니다'],
+    },
+    intentSteps: { keep: '3단계 더', defer: '여기서 끝', delete: '여기서 끝' },
+    rcpPreview: '체험을 마치면 이 영수증이 출력됩니다. 꼭 가져가세요.',
+    recipients: {
+      family:   ['가족',        '가족에게'],
+      lover:    ['연인',        '연인에게'],
+      friend:   ['친구',        '친구에게'],
+      self:     ['나 자신',     '나 자신에게'],
+      stranger: ['낯선 누군가', '낯선 누군가에게'],
+    },
+
+    rcpSub: '디지털 유산 관리 시스템',
+    rcpMemory: '기억', rcpIntent: '처리', rcpTo: '받는 사람', rcpNone: '지정 안 함',
+    rcpFor: (a) => `— ${a}`,
+    rcpNthA: '당신은', rcpNthB: '번째 참여자입니다',
+    rcpFoot: '이 번호는 대형 화면의 은하에서 빛나고 있습니다',
+  },
+
+  zh: {
+    brandSub: '数字遗产管理系统',
+    crumb: ['人生宇宙', '处置意图', '传递计划'],
+
+    btnStart: '开始', btnNext: '继续', btnSkip: '跳过',
+    btnFinish: '完成体验', btnRestart: '重新开始', btnRetry: '重试',
+    btnEnd: '结束', btnReprint: '重新打印这张凭证', btnPrinting: '正在打印…',
+
+    connConnecting: '连接中', connOnline: '已连接', connLost: '连接失败', connRetry: '正在重连',
+    demoFlag: '演示数据 · 不计入正式记录',
+
+    facts: ['2008—2026 <b>18</b> 年数字生活', '<b>1,284</b> 条记录', '<b>12</b> 位重要人物', '展览示例资料'],
+
+    introEyebrow: '简化体验版 · 约 90 秒',
+    introTitle: '当生命离线，<br>你会留下怎样的数字痕迹？',
+    introBody: '完整的 AFTER 用来整理一生留下的数字记录。这里是它的简化版：只选一段记忆，只做一次决定。',
+    introFacts: [
+      ['记忆是示例', '不连接你的真实账号'],
+      ['选择是真的', '匿名记录，成为大屏上的一点光'],
+      ['凭证可带走', '完成后打印一张'],
+    ],
+
+    memEyebrow: '01 / 人生宇宙',
+    memTitle: '选择一段<br>你想留下的记忆。',
+    memHint: '轻触左侧轨道上的任意一个。',
+    memPrivacy: '仅本人可见 · 查看记录不会自动授权接收者',
+
+    intentEyebrow: '02 / 处置意图',
+    intentTitle: (m) => `${m}。<br>你打算怎么处理它？`,
+    intentNote: '另外两种都不会把记录发送给任何人。',
+
+    recEyebrow: '03 / 传递计划',
+    recTitle: '把这段时光，<br>留给谁？',
+    recNote: '这只是一次展览中的安排，不会真的发送给任何人。',
+
+    msgEyebrow: '03 / 传递计划 · 留一句话',
+    msgTitle: (a) => `有什么想对<br>${a}说的吗？`,
+    msgLabel: '留言（可以跳过）',
+    msgPlaceholder: '写一句，或者直接跳过',
+    msgCount: '只印在你的凭证上，不会出现在公共屏幕',
+
+    rcvEyebrow: '03 / 传递计划 · 接收者视角',
+    rcvTitle: '多年以后——',
+    rcvEmpty: '（没有留言。但这段记忆被留了下来。）',
+    rcvMemory: '记忆', rcvIntent: '处置', rcvNote: '即便有一天生命停步，你的星云终将抵达某人。',
+
+    outDeferTitle: '这个决定先存起来。',
+    outDeferBody: '记录保持原样，没有建立任何传递安排。等你想清楚了，随时可以再决定。',
+    outDeleteTitle: '它不会再出现在日常视野里。',
+    outDeleteBody: '原始记录仍然保留在档案中，没有被删除，也不会传递给任何人。',
+    outRecipient: '接收者', outNone: '未指定',
+    outNote: '数字遗产不只是「留给谁」，也包括决定先不决定。',
+
+    doneWait: '请稍候',
+    doneSubmitting: '正在记录你的选择…',
+    donePrinting: '正在打印你的凭证…',
+    doneEyebrow: '已完成', doneEyebrowDemo: '已完成 · 演示',
+    doneLead: '你的选择，已经成为宇宙中的一点微光。',
+    doneNth: (n) => `你是第 ${n} 次完成体验的人。`,
+    doneLook: '这个编号已经亮在大屏的星系里。',
+    donePrinted: '凭证已打印 · 请取走',
+    doneFailed: '凭证未能打印',
+    doneReprintNote: (n) => `重新打印不会新增体验记录，编号仍然是 ${n}。`,
+
+    errEyebrow: '未能完成',
+    errTitle: '这次体验没有记录下来。',
+    errOffline: '展览服务器暂时无法连接。',
+    errTimeout: '请求超时。',
+    errHelp: '可以请工作人员确认网络，然后重试。',
+
+    memories: {
+      photo:  ['一张照片', '存了很多年，一直没按下删除的那张'],
+      voice:  ['一段录音', '录别的东西时，顺带录进去的人声'],
+      sketch: ['一页手写', '字迹潦草，只有你读得懂的那一页'],
+      chat:   ['一段对话', '最后一条之后，再没有新消息的那段'],
+    },
+    intents: {
+      keep:   ['保留',     '留在档案里，并安排它将来交给谁'],
+      defer:  ['暂不决定', '先存着，把这个决定留给以后的自己'],
+      delete: ['隐藏',     '不再出现在日常视野里，原件仍然保留'],
+    },
+    intentSteps: { keep: '还要 3 步', defer: '这就结束', delete: '这就结束' },
+    rcpPreview: '完成后会打印出这张凭证，请记得取走。',
+    recipients: {
+      family:   ['家人',       '家人'],
+      lover:    ['爱人',       '爱人'],
+      friend:   ['朋友',       '朋友'],
+      self:     ['自己',       '自己'],
+      stranger: ['某个陌生人', '某个陌生人'],
+    },
+
+    rcpSub: '数字遗产管理系统',
+    rcpMemory: '记忆', rcpIntent: '处置', rcpTo: '留给', rcpNone: '未指定',
+    rcpFor: (a) => `— 致 ${a}`,
+    rcpNthA: '你是第', rcpNthB: '次完成体验的人',
+    rcpFoot: '这个编号已经亮在大屏的星系里',
+  },
+
+  en: {
+    brandSub: 'Digital Legacy Management System',
+    crumb: ['Your Universe', 'What Happens To It', 'Passing It On'],
+
+    btnStart: 'Begin', btnNext: 'Continue', btnSkip: 'Skip',
+    btnFinish: 'Finish', btnRestart: 'Start over', btnRetry: 'Try again',
+    btnEnd: 'End', btnReprint: 'Print this receipt again', btnPrinting: 'Printing…',
+
+    connConnecting: 'Connecting', connOnline: 'Connected', connLost: 'Disconnected', connRetry: 'Reconnecting',
+    demoFlag: 'Demo data · not part of the real record',
+
+    facts: ['2008—2026 · <b>18</b> years online', '<b>1,284</b> records', '<b>12</b> people who matter', 'Sample data for this exhibition'],
+
+    introEyebrow: 'Simplified edition · about 90 seconds',
+    introTitle: 'When life goes offline,<br>what digital traces will you leave behind?',
+    introBody: 'The full AFTER system organises the digital records of a whole life. This is its simplified edition: pick one memory, make one decision.',
+    introFacts: [
+      ['The memories are samples', 'No real account is connected'],
+      ['The choice is real', 'Recorded anonymously as a light on the big screen'],
+      ['The receipt is yours', 'One prints when you finish'],
+    ],
+
+    memEyebrow: '01 / Your Universe',
+    memTitle: 'Choose a memory<br>you wish to preserve.',
+    memHint: 'Tap any record on the orbits to the left.',
+    memPrivacy: 'Visible only to you · opening a record grants no one access',
+
+    intentEyebrow: '02 / What Happens To It',
+    intentTitle: (m) => `${m}.<br>What should happen to it?`,
+    intentNote: 'The other two are never sent to anyone.',
+
+    recEyebrow: '03 / Passing It On',
+    recTitle: 'Who would you leave<br>this moment to?',
+    recNote: 'This is an arrangement inside the exhibition. Nothing is actually sent.',
+
+    msgEyebrow: '03 / Passing It On · A few words',
+    msgTitle: (a) => `Is there anything you'd like<br>to say to ${a}?`,
+    msgLabel: 'Your message (you can skip this)',
+    msgPlaceholder: 'Write a line, or skip',
+    msgCount: 'Printed on your receipt only. It never appears on the public screen.',
+
+    rcvEyebrow: '03 / Passing It On · Seen by them',
+    rcvTitle: 'Years from now ——',
+    rcvEmpty: '(No message. But this memory was kept.)',
+    rcvMemory: 'Memory', rcvIntent: 'Decision', rcvNote: 'Even after a life goes quiet, your nebula still reaches someone.',
+
+    outDeferTitle: 'This decision waits for now.',
+    outDeferBody: 'The record stays exactly as it is, and no delivery has been arranged. You can decide whenever you are ready.',
+    outDeleteTitle: 'It will not surface day to day.',
+    outDeleteBody: 'The original record stays in the archive. Nothing is deleted, and nothing is passed to anyone.',
+    outRecipient: 'Recipient', outNone: 'Not specified',
+    outNote: 'A digital legacy is not only about who receives it. Choosing not to decide is part of it too.',
+
+    doneWait: 'One moment',
+    doneSubmitting: 'Recording your choice…',
+    donePrinting: 'Printing your receipt…',
+    doneEyebrow: 'Complete', doneEyebrowDemo: 'Complete · demo',
+    doneLead: 'Your choice has become a small light in the universe.',
+    doneNth: (n) => `You are the ${ordinal(n)} person to finish.`,
+    doneLook: 'This number is already glowing in the galaxy on the big screen.',
+    donePrinted: 'Receipt printed · please take it',
+    doneFailed: 'The receipt could not be printed',
+    doneReprintNote: (n) => `Printing again adds no new record. Your number stays ${n}.`,
+
+    errEyebrow: 'Not completed',
+    errTitle: 'This session was not recorded.',
+    errOffline: 'The exhibition server cannot be reached.',
+    errTimeout: 'The request timed out.',
+    errHelp: 'Ask a member of staff to check the network, then try again.',
+
+    memories: {
+      photo:  ['A photograph',  'The one you kept for years and never deleted'],
+      voice:  ['A recording',   'A voice caught while recording something else'],
+      sketch: ['A handwriting', 'A page only you can still read'],
+      chat:   ['A conversation','The thread that stopped after the last message'],
+    },
+    intents: {
+      keep:   ['Preserve',     'Keep it in the archive and arrange who receives it'],
+      defer:  ['Decide Later', 'Leave it as it is and let your future self decide'],
+      delete: ['Hide',         'Keep it out of sight. The original stays in the archive'],
+    },
+    intentSteps: { keep: '3 more steps', defer: 'Ends here', delete: 'Ends here' },
+    rcpPreview: 'Prints when you finish. Please take it with you.',
+    recipients: {
+      family:   ['Family',          'your family'],
+      lover:    ['Partner',         'your partner'],
+      friend:   ['Friend',          'your friend'],
+      self:     ['Myself',          'yourself'],
+      stranger: ['Someone Unknown', 'someone you will never meet'],
+    },
+
+    rcpSub: 'Digital Legacy Management System',
+    rcpMemory: 'Memory', rcpIntent: 'Decision', rcpTo: 'For', rcpNone: 'Not specified',
+    rcpFor: (a) => `— to ${a}`,
+    rcpNthA: 'You are the', rcpNthB: 'person to finish',
+    rcpFoot: 'This number is glowing in the galaxy on the big screen',
+  },
+};
+
+function ordinal(n){
+  const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+/* ══════════════════════════════════════════════════════════
+   配置
+   选项的 key 固定不变，三种语言只换显示文字。
+   ══════════════════════════════════════════════════════════ */
+
+const CONFIG = {
+  api: '',
+  paperWidth: 576,       // 58mm 机 384，80mm 机 576
+  idleMs: 90000,
+  doneMs: 30000,
+  maxMsg: 40,
+
+  // orbit / t 的组合算过，四点两两最小间距 335，不会叠
+  memories: [
+    { key: 'photo',  orbit: 3, t: 0.500 },
+    { key: 'voice',  orbit: 1, t: 0.833 },
+    { key: 'sketch', orbit: 3, t: 0.000 },
+    { key: 'chat',   orbit: 1, t: 0.333 },
+  ],
+  intents: [
+    { key: 'keep',   color: 'var(--i-keep)',   sphere: 'sphPassed'    },
+    { key: 'defer',  color: 'var(--i-defer)',  sphere: 'sphUnplanned' },
+    { key: 'delete', color: 'var(--i-delete)', sphere: 'sphReleased'  },
+  ],
+  recipients: [
+    { key: 'family' }, { key: 'lover' }, { key: 'friend' }, { key: 'self' }, { key: 'stranger' },
+  ],
+};
+
+const ICONS = {
+  photo:  '<rect x="-11" y="-8.5" width="22" height="17" rx="2.5"/><circle cx="0" cy="0" r="4.5"/><path d="M-6.5 -8.5l2-3h9l2 3"/>',
+  chat:   '<path d="M-11 -7.5h22v14h-13l-6 4.5v-4.5h-3z"/><path d="M-5.5 -1.5h11M-5.5 2.5h7"/>',
+  voice:  '<path d="M-11 -3.5v7M-6.5 -8v16M-2 -4.5v9M2.5 -10v20M7 -5.5v11M11 -2.5v5"/>',
+  sketch: '<path d="M-10 10.5l1.5-5.5L2.5-9.5a2.6 2.6 0 013.7 3.7L-5.5 9 -10 10.5z"/><path d="M-10 -9.5h6"/>',
+};
+
+/* ══════════════════════════════════════════════════════════
+   语言
+   ══════════════════════════════════════════════════════════ */
+
+let LANG = DEFAULT_LANG;
+const T = () => I18N[LANG];
+/** 记忆 / 处置 / 接收者的显示名与「称呼形」 */
+const memName = (k) => T().memories[k]?.[0] ?? k;
+const memDesc = (k) => T().memories[k]?.[1] ?? '';
+const intName = (k) => T().intents[k]?.[0] ?? k;
+const intDesc = (k) => T().intents[k]?.[1] ?? '';
+const intStepTag = (k) => T().intentSteps?.[k] ?? '';
+const recName = (k) => T().recipients[k]?.[0] ?? k;
+/** 称呼形：避免字符串硬拼导致韩语 / 英语语法不自然 */
+const recAddr = (k) => T().recipients[k]?.[1] ?? recName(k);
+
+/* ══════════════════════════════════════════════════════════
+   轨道几何 —— 和主系统同一组椭圆
+   ══════════════════════════════════════════════════════════ */
+
+const TAU = Math.PI * 2;
+const CX = 350, CY = 280;
+const ORBITS = { 1:{rx:248,ry:158,rot:-24}, 2:{rx:220,ry:195,rot:36}, 3:{rx:285,ry:116,rot:20} };
+
+function onOrbit(o, t){
+  const { rx, ry, rot } = ORBITS[o];
+  const a = t * TAU, r = rot * Math.PI / 180;
+  const x = rx * Math.cos(a), y = ry * Math.sin(a);
+  return { x: CX + x*Math.cos(r) - y*Math.sin(r), y: CY + x*Math.sin(r) + y*Math.cos(r) };
+}
+
+/* ══════════════════════════════════════════════════════════
+   计时器登记处 —— 重置时一次清空，旧的跳转不再生效
+   ══════════════════════════════════════════════════════════ */
+
+const timers = new Set();
+function later(fn, ms){
+  const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+  timers.add(id);
+  return id;
+}
+function clearTimers(){ for (const id of timers) clearTimeout(id); timers.clear(); }
+
+/* ══════════════════════════════════════════════════════════
+   状态
+   ══════════════════════════════════════════════════════════ */
+
+const $ = (id) => document.getElementById(id);
+const api = (p) => (CONFIG.api || '') + p;
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+
+function blank(){
+  return {
+    step: 'intro',
+    sessionId: uuid(),
+    memory: null, intent: null, recipient: null, msg: '',
+    committing: false,    // 星轨收拢中（按下「继续」到真正翻页之间）
+    startedAt: Date.now(),
+    phase: 'idle',        // idle → submitting → printing → done / error
+    record: null,
+    printStatus: null,
+    error: null, errorKey: null,
+    demo: false,
+  };
+}
+
+let state = blank();
+let online = false;
+let es = null;
+
+function steps(){
+  const head = ['intro', 'memory', 'intent'];
+  if (state.intent === 'keep') return [...head, 'recipient', 'message', 'receiver', 'done'];
+  if (state.intent) return [...head, 'outcome', 'done'];
+  return [...head, 'done'];
+}
+function go(id){ state.step = id; render(); }
+function nextStep(){
+  const s = steps(), i = s.indexOf(state.step);
+  if (i >= 0 && i < s.length - 1) go(s[i + 1]);
+}
+/** 选中之后点亮底部的「继续」。选择本身不再推进流程。 */
+function armNext(){
+  setGo(T().btnNext, () => {
+    nextStep();
+    $('panel').querySelector('h1')?.focus({ preventScroll: true });
+  });
+}
+
+const CRUMB_AT = [['memory'], ['intent'], ['recipient', 'message', 'receiver', 'outcome']];
+
+/* One small SVG animation loop. Ambient motion never changes experience data. */
+const sceneMotion = (() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-height: 560px)');
+  const dust = [], stars = [], leaders = [];
+  let raf = null, elapsed = 0, lastTime = null, lastDraw = -Infinity;
+  let pulse = null, pathUntil = 0, suspended = false;
+
+  function trace(key){
+    const memory = CONFIG.memories.find(m => m.key === key);
+    const path = $('focusPath');
+    document.querySelectorAll('.orbit-line').forEach(e => e.classList.remove('active'));
+    if (!memory){ path.classList.remove('on'); return; }
+    const p = onOrbit(memory.orbit, memory.t);
+    const bend = memory.orbit === 1 ? -28 : 28;
+    path.setAttribute('d', `M${p.x},${p.y} Q${(p.x+CX)/2+bend},${(p.y+CY)/2-bend} ${CX},${CY}`);
+    path.classList.add('on');
+    $('o' + memory.orbit).classList.add('active');
+  }
+
+  function draw(seconds){
+    dust.forEach((s, i) => {
+      const p = onOrbit(s.orbit, s.phase + s.direction * seconds / s.period);
+      s.el.setAttribute('cx', p.x.toFixed(2));
+      s.el.setAttribute('cy', p.y.toFixed(2));
+      s.el.setAttribute('opacity', (.28 + .38 * (.5 + .5*Math.sin(seconds*TAU/(6+i%7)+i*1.7))).toFixed(3));
+    });
+    stars.forEach((el, i) => {
+      el.setAttribute('opacity', (.12 + .3 * (.5 + .5*Math.sin(seconds*TAU/(9+i%5)+i*2.1))).toFixed(3));
+    });
+    leaders.forEach((s, i) => {
+      const t = s.phase + s.direction * seconds / s.period;
+      const head = onOrbit(s.orbit, t);
+      for (const el of [s.head, s.glow]){
+        el.setAttribute('cx', head.x.toFixed(2));
+        el.setAttribute('cy', head.y.toFixed(2));
+      }
+      s.glow.setAttribute('opacity', (.11 + .05 * Math.sin(seconds*.75+i)).toFixed(3));
+      s.trails.forEach((el, j) => {
+        const points = [0, .5, 1].map(f => onOrbit(s.orbit, t-s.direction*(j+f)*.006));
+        el.setAttribute('d', points.map((p,n) => `${n ? 'L' : 'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '));
+      });
+    });
+    if (pulse){
+      const p = Math.min(1, (elapsed-pulse.started)/850);
+      $('choicePulse').setAttribute('r', (pulse.radius+p*44).toFixed(2));
+      $('choicePulse').setAttribute('opacity', (.55*(1-p)*(1-p)).toFixed(3));
+      if (p === 1) pulse = null;
+    }
+    if (pathUntil && elapsed >= pathUntil){ pathUntil = 0; trace(null); }
+  }
+
+  const canRun = () => !reduce.matches && !compact.matches && !document.hidden && !suspended;
+  function frame(now){
+    raf = null;
+    if (!canRun()){ sync(); return; }
+    if (lastTime !== null) elapsed += Math.min(64, now-lastTime);
+    lastTime = now;
+    if (now-lastDraw >= 32){ draw(elapsed/1000); lastDraw = now; }
+    raf = requestAnimationFrame(frame);
+  }
+  function sync(){
+    const running = canRun();
+    document.documentElement.classList.toggle('motion-paused', !running);
+    $('scene').dataset.motion = reduce.matches ? 'reduced' : running ? 'running' : 'paused';
+    if (!running){
+      if (raf !== null) cancelAnimationFrame(raf);
+      raf = null; lastTime = null;
+      if (reduce.matches){ pulse = null; $('choicePulse').setAttribute('opacity','0'); }
+    } else if (raf === null){ lastTime = null; lastDraw = -Infinity; raf = requestAnimationFrame(frame); }
+  }
+  function init(){
+    $('dusts').innerHTML = Array.from({length:22}, (_,i) => `<circle class="dust" r="${1.2+(i%3)*.65}"/>`).join('');
+    $('dusts').querySelectorAll('circle').forEach((el,i) => dust.push({
+      el, orbit:i%3+1, phase:(i*.137+.05)%1, direction:i%3===1?-1:1, period:58+(i%3)*14+i*.9,
+    }));
+    $('fieldStars').innerHTML = Array.from({length:12}, (_,i) => `<circle class="field-star" cx="${62+(i*137)%596}" cy="${70+(i*97)%415}" r="${.8+(i%3)*.35}"/>`).join('');
+    stars.push(...$('fieldStars').children);
+    $('orbitTrails').innerHTML = [0,1,2].map(i => `<g data-orbit="${i+1}">
+      ${Array.from({length:6},(_,j) => `<path class="orbit-trail" opacity="${.5-j*.074}"/>`).join('')}
+      <circle class="orbit-head-glow" r="8"/><circle class="orbit-head" r="2.5"/>
+    </g>`).join('');
+    $('orbitTrails').querySelectorAll('g').forEach((g,i) => leaders.push({
+      orbit:i+1, phase:[.16,.63,.87][i], direction:i===1?-1:1, period:[54,68,82][i],
+      head:g.querySelector('.orbit-head'), glow:g.querySelector('.orbit-head-glow'), trails:[...g.querySelectorAll('path')],
+    }));
+    draw(0);
+    reduce.addEventListener('change',sync);
+    compact.addEventListener('change',sync);
+    document.addEventListener('visibilitychange',sync);
+    addEventListener('pagehide',() => { suspended = true; sync(); });
+    addEventListener('pageshow',() => { suspended = false; sync(); });
+    sync();
+  }
+  function ripple(p, radius = 38){
+    if (reduce.matches) return;
+    $('choicePulse').setAttribute('cx',p.x.toFixed(2));
+    $('choicePulse').setAttribute('cy',p.y.toFixed(2));
+    pulse = {started:elapsed, radius};
+    draw(elapsed/1000);
+  }
+  return {
+    init, ripple,
+    get reduced(){ return reduce.matches; },
+    highlight(key){ if (!state.memory && state.step === 'memory') trace(key); },
+    select(key){
+      const m = CONFIG.memories.find(m => m.key === key);
+      trace(key); pathUntil = elapsed+720;
+      ripple(onOrbit(m.orbit,m.t));
+    },
+    clear(){ pathUntil = 0; trace(null); },
+    reset(){
+      pathUntil = 0; pulse = null; trace(null);
+      $('choicePulse').setAttribute('opacity','0');
+      document.querySelectorAll('.node.is-hover').forEach(g => g.classList.remove('is-hover'));
+    },
+  };
+})();
+
+/* ══════════════════════════════════════════════════════════
+   轨道场景
+   ══════════════════════════════════════════════════════════ */
+
+function buildScene(){
+  $('nodes').innerHTML = CONFIG.memories.map((m,i) => {
+    const p = onOrbit(m.orbit, m.t);
+    return `<g class="node" data-key="${m.key}" role="button" tabindex="0"
+               style="transform:translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px);--drift-time:${6+i*.8}s;--drift-delay:${-i*1.4}s">
+      <circle class="node-hit" r="39"/>
+      <g class="node-body">
+        <circle class="node-halo" r="37"/>
+        <circle class="node-disc" r="30"/>
+        <g class="node-ico">${ICONS[m.key]}</g>
+      </g>
+      <text class="node-label" y="50"></text>
+    </g>`;
+  }).join('');
+
+  /* 选中不再自动前进：第一下是「看」，底部出现「继续」才是「定」。
+     也允许改主意 —— 再点另一个节点即可。 */
+  const choose = (key) => {
+    if (state.step !== 'memory' || state.memory === key) return;
+    sceneMotion.select(key);
+    state.memory = key;
+    paintScene();
+    armNext();
+  };
+
+  $('nodes').querySelectorAll('.node').forEach(g => {
+    const hover = (on) => {
+      if (state.step !== 'memory') return;
+      g.classList.toggle('is-hover',on);
+      sceneMotion.highlight(on ? g.dataset.key : null);
+    };
+    g.addEventListener('pointerenter',() => hover(true));
+    g.addEventListener('pointerleave',() => hover(false));
+    g.addEventListener('pointercancel',() => hover(false));
+    g.addEventListener('focusin',() => hover(true));
+    g.addEventListener('focusout',() => hover(false));
+    g.addEventListener('click', () => choose(g.dataset.key));
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(g.dataset.key); }
+    });
+  });
+  sceneMotion.init();
+}
+
+/** SVG 里的文字也必须跟着语言走，不能只换右侧面板 */
+function paintSceneText(){
+  $('nodes').querySelectorAll('.node').forEach(g => {
+    const k = g.dataset.key;
+    g.querySelector('.node-label').textContent = memName(k);
+    g.setAttribute('aria-label', `${memName(k)}: ${memDesc(k)}`);
+  });
+  if (state.recipient) paintScene();
+}
+
+function paintScene(){
+  const picked = state.memory;
+  // 选中不再立刻收拢星轨 —— 收拢是「按下继续」时的确认动作，不是「点一下」的后果。
+  const converging = !!picked && state.step === 'memory' && state.committing;
+  const settled = !!picked && state.step !== 'memory';
+  $('scene').dataset.stage = state.step;
+  $('orbit').setAttribute('aria-label',T().crumb[0]);
+  if (state.step !== 'memory') sceneMotion.clear();
+
+  $('nodes').querySelectorAll('.node').forEach(g => {
+    const m = CONFIG.memories.find(x => x.key === g.dataset.key);
+    const p = onOrbit(m.orbit, m.t);
+    const sel = picked === m.key;
+    g.classList.toggle('sel', sel);
+    g.classList.toggle('converging', sel && converging);
+    const hidden = (converging && !sel) || settled;
+    g.classList.toggle('gone', hidden);
+    if (converging || state.step !== 'memory') g.classList.remove('is-hover');
+    g.setAttribute('tabindex',state.step === 'memory' && !converging ? '0' : '-1');
+    g.setAttribute('aria-disabled',String(state.step !== 'memory' || converging));
+    g.setAttribute('aria-hidden',String(hidden));
+    g.setAttribute('aria-pressed',String(sel));
+    g.style.transform = converging && sel
+      ? `translate(${CX}px,${CY}px)`
+      : `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+  });
+
+  const core = $('core');
+  if (picked){
+    const it = CONFIG.intents.find(x => x.key === state.intent);
+    $('coreSphere').setAttribute('fill', `url(#${it ? it.sphere : 'sphUnplanned'})`);
+    $('coreIco').innerHTML = `<g class="node-ico core-ico" transform="scale(1.35)">${ICONS[picked]}</g>`;
+  }
+
+  const rec = $('recip'), link = $('link');
+  if (state.recipient){
+    const idx = CONFIG.recipients.findIndex(r => r.key === state.recipient);
+    const p = onOrbit(2, 0.55 + idx * 0.06);
+    rec.setAttribute('opacity', '1');
+    rec.innerHTML = `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">
+        <circle r="22" class="node-disc" style="stroke:var(--orbit-pass)"/>
+        <circle r="5" fill="var(--ink-1)"/>
+        <text class="node-label" y="42" style="fill:var(--ink-1)">${esc(recName(state.recipient))}</text>
+      </g>`;
+    link.setAttribute('x2', p.x.toFixed(1));
+    link.setAttribute('y2', p.y.toFixed(1));
+    link.classList.add('on');
+  } else {
+    rec.setAttribute('opacity', '0');
+    rec.innerHTML = '';
+    link.classList.remove('on');
+  }
+  $('o1').classList.toggle('pass', !!state.recipient);
+
+  const away = state.step === 'done' && state.phase === 'done';
+  core.style.transform = away ? 'translate(190px, -150px) scale(.35)' : '';
+  core.style.opacity = away ? '0.15' : (settled ? '1' : '0');
+}
+
+/* ══════════════════════════════════════════════════════════
+   视图
+   ══════════════════════════════════════════════════════════ */
+
+const optList = (items, picked, nameOf, descOf, extra = '', tagOf = null) => `
+  <div class="opts ${extra}" role="group">
+    ${items.map(it => `
+      <button class="opt" type="button" data-key="${it.key}" aria-pressed="${picked === it.key}" style="color:${it.color || 'var(--blue)'}">
+        <span class="opt-mark" style="background:${picked === it.key ? (it.color || 'var(--blue)') : ''}"></span>
+        <span class="opt-text">
+          <span class="opt-name">${esc(nameOf(it.key))}</span>
+          ${descOf ? `<span class="opt-desc">${esc(descOf(it.key))}</span>` : ''}
+        </span>
+        ${tagOf ? `<span class="opt-tag">${esc(tagOf(it.key))}</span>` : ''}
+      </button>`).join('')}
+  </div>`;
+
+function doneView(){
+  const t = T();
+
+  if (state.phase === 'error'){
+    return `<div class="done">
+      <p class="eyebrow">${t.errEyebrow}</p>
+      <h1 class="ask">${t.errTitle}</h1>
+      <p class="note">${esc(state.errorKey ? t[state.errorKey] : (state.error || t.errOffline))}<br>${t.errHelp}</p>
+      <div class="inline-actions">
+        <button class="btn btn-go" type="button" id="retry">${t.btnRetry}</button>
+        <button class="btn btn-ghost" type="button" id="abandon">${t.btnEnd}</button>
+      </div>
+    </div>`;
+  }
+
+  if (state.phase === 'submitting' || state.phase === 'printing'){
+    return `<div class="done">
+      <p class="eyebrow">${t.doneWait}</p>
+      <div class="spinner" role="status" aria-live="polite"></div>
+      <p class="note">${state.phase === 'submitting' ? t.doneSubmitting : t.donePrinting}</p>
+      ${state.record ? `<div class="serial pending">${String(state.record.index).padStart(4,'0')}</div>` : ''}
+    </div>`;
+  }
+
+  const n = state.record?.index ?? 0;
+  const printed = state.printStatus === 'printed';
+
+  return `<div class="done">
+    <p class="eyebrow">${state.demo ? t.doneEyebrowDemo : t.doneEyebrow}</p>
+    <div class="serial">${String(n).padStart(4, '0')}</div>
+    <p class="note"><b>${t.doneLead}</b><br>${t.doneNth(n)} ${t.doneLook}</p>
+    ${printed
+      ? `<div class="badge ok"><i style="background:var(--ok)"></i>${t.donePrinted}</div>`
+      : `<div class="badge bad"><i style="background:var(--error)"></i>${t.doneFailed}</div>
+         <div class="inline-actions"><button class="btn btn-ghost" type="button" id="reprint">${t.btnReprint}</button></div>
+         <p class="note">${t.doneReprintNote(n)}</p>`}
+  </div>`;
+}
+
+function outcomeView(){
+  const t = T();
+  const defer = state.intent === 'defer';
+  return `
+    <p class="eyebrow">${t.recEyebrow}</p>
+    <h1 class="ask">${defer ? t.outDeferTitle : t.outDeleteTitle}</h1>
+    <div class="letter">
+      <div class="letter-to">${esc(memName(state.memory))} · ${esc(intName(state.intent))}</div>
+      <p class="letter-body" style="font-size:clamp(14px,1.5vw,20px);font-family:var(--font-body);color:var(--ink-2);line-height:1.85">${defer ? t.outDeferBody : t.outDeleteBody}</p>
+      <div class="letter-meta"><span>${t.outRecipient}<b>${t.outNone}</b></span></div>
+    </div>
+    <p class="note">${t.outNote}</p>
+    ${receiptPreviewBlock()}`;
+}
+
+/** 完成前的小票预览：观众在按下按钮之前就看见自己会带走什么 */
+const receiptPreviewBlock = () => `
+  <div class="rcp-wrap">
+    <div class="rcp-paper" id="rcpPrev"></div>
+    <p class="note rcp-note">${T().rcpPreview}</p>
+  </div>`;
+
+const VIEW = {
+  intro: () => { const t = T(); return `
+    <p class="eyebrow">${t.introEyebrow}</p>
+    <h1 class="ask">${t.introTitle}</h1>
+    <p class="note">${t.introBody}</p>
+    <ul class="intro-facts">
+      ${t.introFacts.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('')}
+    </ul>`; },
+
+  memory: () => { const t = T(); return `
+    <p class="eyebrow">${t.memEyebrow}</p>
+    <h1 class="ask">${t.memTitle}</h1>
+    <p class="note">${t.memHint}</p>
+    <div class="badge"><i style="background:var(--star-core)"></i>${t.memPrivacy}</div>`; },
+
+  intent: () => { const t = T(); return `
+    <p class="eyebrow">${t.intentEyebrow}</p>
+    <h1 class="ask">${t.intentTitle(esc(memName(state.memory)))}</h1>
+    <p class="note">${t.intentNote}</p>
+    ${optList(CONFIG.intents, state.intent, intName, intDesc, '', intStepTag)}`; },
+
+  recipient: () => { const t = T(); return `
+    <p class="eyebrow">${t.recEyebrow}</p>
+    <h1 class="ask">${t.recTitle}</h1>
+    ${optList(CONFIG.recipients, state.recipient, recName, null, 'two')}
+    <p class="note">${t.recNote}</p>`; },
+
+  message: () => { const t = T(); return `
+    <p class="eyebrow">${t.msgEyebrow}</p>
+    <h1 class="ask">${t.msgTitle(esc(recAddr(state.recipient)))}</h1>
+    <div>
+      <label for="msg" class="eyebrow" style="display:block;margin-bottom:8px">${t.msgLabel}</label>
+      <textarea id="msg" maxlength="${CONFIG.maxMsg}" placeholder="${esc(t.msgPlaceholder)}"
+        enterkeyhint="done" autocomplete="off" lang="${LANG}">${esc(state.msg)}</textarea>
+      <div class="count"><span id="cnt">0</span> / ${CONFIG.maxMsg}　${t.msgCount}</div>
+    </div>`; },
+
+  receiver: () => { const t = T(); return `
+    <p class="eyebrow">${t.rcvEyebrow}</p>
+    <h1 class="ask">${t.rcvTitle}</h1>
+    <div class="letter">
+      <div class="letter-to">${esc(recAddr(state.recipient))}</div>
+      <p class="letter-body">${state.msg ? esc(state.msg) : t.rcvEmpty}</p>
+      <div class="letter-meta">
+        <span>${t.rcvMemory}<b>${esc(memName(state.memory))}</b></span>
+        <span>${t.rcvIntent}<b>${esc(intName(state.intent))}</b></span>
+      </div>
+    </div>
+    <p class="note">${t.rcvNote}</p>
+    ${receiptPreviewBlock()}`; },
+
+  outcome: outcomeView,
+  done: doneView,
+};
+
+/* ══════════════════════════════════════════════════════════
+   渲染
+   ══════════════════════════════════════════════════════════ */
+
+let instantNext = false;     // 换语言时不重放入场动画
+
+function render(){
+  const t = T(), step = state.step;
+
+  document.documentElement.lang = LANG;
+  $('brandSub').textContent = t.brandSub;
+  $('facts').innerHTML = t.facts.map((f, i) => (i ? '<em>·</em>' : '') + `<span>${f}</span>`).join('');
+  $('restart').textContent = t.btnRestart;
+  $('demoFlag').textContent = t.demoFlag;
+
+  $('panel').innerHTML = '';
+  const el = document.createElement('section');
+  el.className = 'step' + (instantNext ? ' instant' : '');
+  el.innerHTML = VIEW[step]();
+  const heading = el.querySelector('h1');
+  if (heading) heading.tabIndex = -1;
+  $('panel').appendChild(el);
+  if (instantNext){ el.classList.add('on'); instantNext = false; }
+  else requestAnimationFrame(() => el.classList.add('on'));
+
+  const cur = CRUMB_AT.findIndex(at => at.includes(step));
+  $('crumb').innerHTML = t.crumb.map((label, i) => {
+    const now = CRUMB_AT[i].includes(step);
+    const done = cur > i || (step === 'done' && !now);
+    const n = String(i + 1).padStart(2, '0');
+    return `${i ? '<i></i>' : ''}<span class="${now ? 'now' : done ? 'done' : ''}"><b>${n}</b>${esc(label)}</span>`;
+  }).join('');
+
+  const busy = ['submitting', 'printing'].includes(state.phase);
+  $('restart').hidden = !(step !== 'intro' && !busy);
+
+  paintSceneText();
+  paintScene();
+  applyConn();
+  WIRE[step] && WIRE[step](el);
+  touch();
+}
+
+function pickOpt(el, field){
+  el.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    if (state[field] === b.dataset.key) return;        // 重复点同一张卡不做任何事
+    state[field] = b.dataset.key;
+    if (field === 'intent' && state.intent !== 'keep') state.recipient = null;
+    instantNext = true;
+    render();                                          // render 里的 WIRE 会点亮「继续」
+    sceneMotion.ripple({x:CX,y:CY},62);
+  }));
+}
+
+const WIRE = {
+  intro: () => setGo(T().btnStart, () => nextStep()),
+
+  // 记忆这一步：按下「继续」先让星轨收拢，收完再翻页。
+  // 收拢动画从「选中的后果」变成了「确认的仪式」。
+  memory: () => {
+    if (!state.memory || state.committing) return setGo(null);
+    setGo(T().btnNext, () => {
+      if (state.committing) return;
+      const session = state.sessionId;
+      state.committing = true;
+      setGo(null);
+      paintScene();
+      later(() => {
+        if (state.sessionId !== session) return;
+        state.committing = false;
+        nextStep();
+        $('panel').querySelector('h1')?.focus({ preventScroll: true });
+      }, sceneMotion.reduced ? 60 : 620);
+    });
+  },
+  intent: (el) => { pickOpt(el, 'intent'); state.intent ? armNext() : setGo(null); },
+  recipient: (el) => { pickOpt(el, 'recipient'); state.recipient ? armNext() : setGo(null); },
+
+  message: (el) => {
+    const ta = el.querySelector('#msg'), cnt = el.querySelector('#cnt');
+    const sync = () => { state.msg = ta.value; cnt.textContent = [...ta.value].length; };
+    sync();
+    // 韩语输入法在组合中时 value 已经可读，直接同步即可；
+    // compositionend 再同步一次，防止最后一个音节没进 state
+    ta.addEventListener('input', () => { sync(); setGo(ta.value ? T().btnNext : T().btnSkip, () => nextStep()); touch(); });
+    ta.addEventListener('compositionend', sync);
+    ta.addEventListener('blur', sync);
+    setGo(state.msg ? T().btnNext : T().btnSkip, () => nextStep());
+  },
+
+  receiver: () => { setGo(T().btnFinish, startSubmit); paintReceiptPreview(); },
+  outcome:  () => { setGo(T().btnFinish, startSubmit); paintReceiptPreview(); },
+
+  done: (el) => {
+    setGo(null);
+    el.querySelector('#retry')?.addEventListener('click', startSubmit);
+    el.querySelector('#abandon')?.addEventListener('click', reset);
+    el.querySelector('#reprint')?.addEventListener('click', (e) => {
+      e.target.disabled = true;
+      e.target.textContent = T().btnPrinting;
+      doPrint(true).then(() => render());
+    });
+    if (state.phase === 'done') later(reset, CONFIG.doneMs);
+  },
+};
+
+function setGo(text, fn){
+  const b = $('go');
+  b.hidden = !text;
+  if (text){ b.textContent = text; b.onclick = fn; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   语言切换
+   不刷新页面、不重新开始、不清空任何已有输入。
+   ══════════════════════════════════════════════════════════ */
+
+function buildLangs(){
+  $('langs').innerHTML = LANGS.map(l =>
+    `<button class="lang" type="button" lang="${l.code}" data-lang="${l.code}"
+             aria-pressed="${l.code === LANG}">${l.label}</button>`).join('');
+  $('langs').querySelectorAll('.lang').forEach(b =>
+    b.addEventListener('click', () => setLang(b.dataset.lang)));
+}
+
+function markLangs(){
+  $('langs').querySelectorAll('.lang').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+}
+
+function setLang(code){
+  if (!I18N[code] || code === LANG) return;
+
+  // 先把输入框里的内容收回 state —— 重渲染会销毁这个元素
+  const ta = document.getElementById('msg');
+  const keepFocus = document.activeElement === ta;
+  const caret = ta ? ta.selectionStart : null;
+  if (ta) state.msg = ta.value;
+
+  LANG = code;
+  markLangs();
+  instantNext = true;        // 不重放入场动画，否则像重新开始了
+  render();
+
+  // 还原焦点和光标位置，观众正在打字时不会被打断
+  if (keepFocus){
+    const nt = document.getElementById('msg');
+    if (nt){
+      nt.focus({ preventScroll: true });
+      const pos = Math.min(caret ?? nt.value.length, nt.value.length);
+      try { nt.setSelectionRange(pos, pos); } catch {}
+    }
+  }
+  touch();
+}
+
+/* ══════════════════════════════════════════════════════════
+   重置与闲置
+   ══════════════════════════════════════════════════════════ */
+
+let idleTimer = null;
+
+/** 重置保留当前界面语言，但清空上一位观众的全部选择与留言 */
+function reset(){
+  clearTimers();
+  clearTimeout(idleTimer);
+  sceneMotion.reset();
+  state = blank();
+  render();
+}
+
+function touch(){
+  clearTimeout(idleTimer);
+  if (state.step === 'intro') return;
+  if (['submitting', 'printing'].includes(state.phase)) return;
+  idleTimer = setTimeout(reset, CONFIG.idleMs);
+}
+['pointerdown', 'keydown'].forEach(e => addEventListener(e, touch, { passive: true }));
+$('restart').addEventListener('click', reset);
+
+/* ══════════════════════════════════════════════════════════
+   小票：canvas 排版 → 1-bit 位图，绕开 ESC/POS 内置字库。
+   文字跟随观众最终选择的语言；AFTER 品牌名三语一致。
+   ══════════════════════════════════════════════════════════ */
+
+const RECEIPT_FONTS = {
+  ko: { sans: '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif', serif: '"Noto Serif KR","Nanum Myeongjo",serif' },
+  zh: { sans: '"PingFang SC","Noto Sans SC",sans-serif',                         serif: '"Songti SC","Noto Serif SC",serif' },
+  en: { sans: 'Helvetica,Arial,sans-serif',                                      serif: 'Georgia,"Times New Roman",serif' },
+};
+
+/** 不能出现在行首的字符（中日韩避头尾） */
+const NO_LINE_START = new Set([...'。、，．,.!?！？；：;:）)」』】》〉”’%…·—']);
+
+function wrap(ctx, text, x, y, maxW, lh){
+  const chars = [...text];
+  let line = '';
+  for (let i = 0; i < chars.length; i++){
+    const ch = chars[i];
+    const over = ctx.measureText(line + ch).width > maxW && line;
+    if (over && NO_LINE_START.has(ch)){ line += ch; continue; }
+    if (over){ ctx.fillText(line, x, y); y += lh; line = ch; }
+    else line += ch;
+  }
+  if (line){ ctx.fillText(line, x, y); y += lh; }
+  return y;
+}
+const dashed = (ctx, x1, y, x2) => { for (let x = x1; x < x2; x += 12) ctx.fillRect(x, y, 6, 2); };
+
+/** 按可用宽度自动降级字号，长英文/韩文不会压到左边的标签 */
+function fitRight(ctx, text, right, y, maxW, family, startSize, minSize){
+  let size = startSize;
+  ctx.font = `700 ${size}px ${family}`;
+  while (size > minSize && ctx.measureText(text).width > maxW){
+    size -= 2; ctx.font = `700 ${size}px ${family}`;
+  }
+  ctx.textAlign = 'right';
+  ctx.fillText(text, right, y + (startSize - size) * 0.5);
+  return size;
+}
+
+function drawReceipt(ctx, W, d){
+  const F = RECEIPT_FONTS[d.lang] || RECEIPT_FONTS.zh;
+  const t = I18N[d.lang] || I18N.zh;
+  const pad = 40;
+  let y = 56;
+
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, ctx.canvas.height);
+  ctx.fillStyle = '#000'; ctx.textBaseline = 'top'; ctx.textAlign = 'center';
+
+  // 品牌名三语一致
+  ctx.font = '700 60px Helvetica, Arial, sans-serif';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '14px';
+  ctx.fillText('AFTER', W / 2, y);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  y += 86;
+
+  ctx.font = `20px ${F.sans}`;
+  y = wrap(ctx, t.rcpSub, W / 2, y, W - pad * 2, 28);
+  y += 20;
+  ctx.fillRect(pad, y, W - pad * 2, 2); y += 44;
+
+  // 观众原文：不翻译，原样印
+  if (d.msg){
+    ctx.font = `30px ${F.serif}`;
+    y = wrap(ctx, d.lang === 'en' ? `“${d.msg}”` : `「${d.msg}」`, W / 2, y, W - pad * 2, 46);
+    y += 18;
+    ctx.font = `20px ${F.sans}`;
+    ctx.fillText(t.rcpFor(d.recipientLabel), W / 2, y); y += 50;
+    dashed(ctx, pad, y, W - pad); y += 40;
+  }
+
+  const rows = [
+    [t.rcpMemory, d.memoryLabel],
+    [t.rcpIntent, d.intentLabel],
+    [t.rcpTo,     d.recipientLabel || t.rcpNone],
+  ];
+  for (const [k, v] of rows){
+    ctx.font = `22px ${F.sans}`;
+    ctx.textAlign = 'left'; ctx.fillText(k, pad, y + 6);
+    const labelW = ctx.measureText(k).width;
+    fitRight(ctx, v, W - pad, y, W - pad * 2 - labelW - 24, F.sans, 30, 16);
+    y += 56;
+  }
+  y += 14; ctx.textAlign = 'center';
+  dashed(ctx, pad, y, W - pad); y += 44;
+
+  ctx.font = `22px ${F.sans}`;
+  ctx.fillText(t.rcpNthA, W / 2, y); y += 36;
+  ctx.font = '700 88px Helvetica, Arial, sans-serif';
+  // serial 为 null = 预览，编号还没发下来
+  ctx.fillText(d.serial == null ? '––––' : String(d.serial).padStart(4, '0'), W / 2, y); y += 108;
+  ctx.font = `22px ${F.sans}`;
+  y = wrap(ctx, t.rcpNthB, W / 2, y, W - pad * 2, 30); y += 22;
+
+  ctx.font = '19px Helvetica, monospace';
+  ctx.fillText(d.timeText, W / 2, y); y += 34;
+  ctx.font = `18px ${F.sans}`;
+  y = wrap(ctx, t.rcpFoot, W / 2, y, W - pad * 2, 26);
+  return y + 40;
+}
+
+function pack1bpp(img, W, H, th = 150){
+  const data = img.data, g = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++){
+    const a = data[i*4+3] / 255;
+    g[i] = 0.299*(data[i*4]*a + 255*(1-a)) + 0.587*(data[i*4+1]*a + 255*(1-a)) + 0.114*(data[i*4+2]*a + 255*(1-a));
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = y*W+x, old = g[i], neu = old < th ? 0 : 255, err = old - neu;
+    g[i] = neu;
+    if (x+1 < W) g[i+1] += err*7/16;
+    if (y+1 < H){ if (x > 0) g[i+W-1] += err*3/16; g[i+W] += err*5/16; if (x+1 < W) g[i+W+1] += err/16; }
+  }
+  const bpr = Math.ceil(W/8), out = new Uint8Array(bpr*H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+    if (g[y*W+x] < th) out[y*bpr + (x>>3)] |= 0x80 >> (x & 7);
+  return out;
+}
+const b64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i+0x8000)); return btoa(s); };
+
+/** 把小票画成 canvas。serial 传 null = 编号未知（预览用）。
+ *  @param lang 省略则用当前界面语言 */
+async function renderReceiptCanvas(serial, lang = LANG){
+  const W = CONFIG.paperWidth;
+  if (document.fonts?.ready) await document.fonts.ready;
+  const prev = LANG; LANG = lang;                      // 借用 t() 取对应语言的标签
+  const d = {
+    lang,
+    memoryLabel: memName(state.memory),
+    intentLabel: intName(state.intent),
+    recipientLabel: state.recipient ? recName(state.recipient) : null,
+    msg: state.msg.trim(),
+    serial,
+    timeText: new Date().toLocaleString(lang === 'ko' ? 'ko-KR' : lang === 'en' ? 'en-GB' : 'zh-CN', { hour12: false }),
+  };
+  LANG = prev;
+
+  const probe = document.createElement('canvas');
+  probe.width = W; probe.height = 3000;
+  const H = Math.ceil(drawReceipt(probe.getContext('2d'), W, d) / 8) * 8;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  drawReceipt(ctx, W, d);
+  return { canvas: c, ctx, width: W, height: H };
+}
+
+async function buildReceipt(serial, lang = LANG){
+  const { ctx, width, height } = await renderReceiptCanvas(serial, lang);
+  return { width, height, bits: b64(pack1bpp(ctx.getImageData(0, 0, width, height), width, height)) };
+}
+
+/** 按下「完成」之前，先让观众看见自己那张小票。
+ *  编号此刻还没有（要等服务器发号），所以印成占位的横线。 */
+async function paintReceiptPreview(){
+  const host = $('rcpPrev');
+  if (!host) return;
+  const step = state.step, session = state.sessionId, lang = LANG;
+  try {
+    const { canvas } = await renderReceiptCanvas(null, lang);
+    if (state.step !== step || state.sessionId !== session || LANG !== lang) return;
+    const live = $('rcpPrev');
+    if (!live) return;
+    canvas.className = 'rcp-canvas';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', T().rcpPreview || '');
+    live.replaceChildren(canvas);
+  } catch {}
+}
+
+/* ══════════════════════════════════════════════════════════
+   提交：两阶段，小票必须印真实编号
+   ══════════════════════════════════════════════════════════ */
+
+async function postJSON(path, body, ms = 12000){
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(api(path), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: ac.signal,
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+    return data;
+  } finally { clearTimeout(timer); }
+}
+
+async function doPrint(reprint = false){
+  if (!state.record) return;
+  try {
+    const receipt = await buildReceipt(state.record.index, state.lang || LANG);
+    const r = await postJSON(reprint ? '/api/reprint' : '/api/print',
+      { id: state.record.id, receipt, reprint }, 25000);
+    state.printStatus = r.status || (r.ok ? 'printed' : 'failed');
+  } catch { state.printStatus = 'failed'; }
+}
+
+async function startSubmit(){
+  if (['submitting', 'printing'].includes(state.phase)) return;
+
+  state.phase = 'submitting';
+  state.error = null; state.errorKey = null;
+  state.lang = LANG;                      // 凭证语言 = 按下完成时的界面语言
+  go('done');
+  setGo(null);
+
+  if (!online){
+    state.phase = 'error';
+    state.errorKey = 'errOffline';
+    render();
+    return;
+  }
+
+  try {
+    const r = await postJSON('/api/experience', {
+      sessionId: state.sessionId,
+      handling: state.intent,
+      recipient: state.intent === 'keep' ? state.recipient : null,
+      lang: LANG,                         // 仅记录，不参与统计分类
+      meta: {
+        memory: state.memory,
+        hasMessage: !!state.msg.trim(),
+        dwellMs: Date.now() - state.startedAt,
+        message: state.msg.trim() || null,
+      },
+    });
+
+    state.record = { id: r.record.id, index: r.record.index };
+    state.phase = 'printing';
+    render();
+
+    await doPrint(false);
+    state.phase = 'done';
+    render();
+  } catch (err) {
+    state.phase = 'error';
+    state.errorKey = err.name === 'AbortError' ? 'errTimeout' : null;
+    state.error = err.message;
+    render();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   连接：无限重连，不因为断线就伪造数据
+   ══════════════════════════════════════════════════════════ */
+
+let MODE = 'production';
+const isDemo = () => MODE === 'demo';
+let connKind = '', connKey = 'connConnecting';
+
+function setConn(kind, key){ connKind = kind; connKey = key; applyConn(); }
+function applyConn(){
+  $('connDot').className = connKind;
+  $('connText').textContent = T()[connKey] || '';
+}
+
+function connect(){
+  try { es = new EventSource(api('/api/live')); }
+  catch { setConn('lost', 'connLost'); return; }
+
+  es.addEventListener('open', () => { online = true; setConn('live', 'connOnline'); });
+  es.addEventListener('snapshot', (e) => {
+    online = true;
+    setConn('live', 'connOnline');
+    try {
+      const m = JSON.parse(e.data).mode;
+      if (m && m !== MODE){ MODE = m; $('demoFlag').hidden = !isDemo(); }
+    } catch {}
+  });
+
+  // EventSource 自带退避重连，不要 close()，否则就永远断了
+  es.addEventListener('error', () => {
+    online = false;
+    if (es.readyState === 2){
+      setConn('lost', 'connLost');
+      later(() => { try { es.close(); } catch {} connect(); }, 3000);
+    } else {
+      setConn('lost', 'connRetry');
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   启动
+   ══════════════════════════════════════════════════════════ */
+
+buildLangs();
+buildScene();
+render();
+connect();
+</script>
+</body>
+</html>
